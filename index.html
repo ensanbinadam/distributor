@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موزع الموضوعات الدراسية على الاسابيع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent: #2563eb;
+      --accent-2: #dbeafe;
+      --panel-bg: #fcfdff;
+    }
+
+    body{font-family:'Cairo',sans-serif;background:#f5f7fa;margin:0}
+    .wrap{max-width:1200px;margin:auto;padding:20px}
+    .muted{color:#6b7280}
+
+    .btn{cursor:pointer;border:1px solid #ddd;background:#fff;border-radius:10px;padding:8px 12px;font-weight:700}
+    .btn:hover{box-shadow:0 0 0 3px rgba(46,126,247,.18)}
+    .btn.small{padding:6px 10px;font-size:12px}
+    .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+    .btn.ghost{background:#f8fafc;border-color:#e5e7eb}
+
+    /* الترويسة (عرض الشاشة) */
+    .site-header{
+      display:grid;grid-template-columns:220px 1fr 220px;gap:12px;
+      background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:12px;margin-bottom:12px
+    }
+    .site-header .col{display:flex;align-items:center;gap:10px}
+    .site-header .center{justify-content:center}
+    .site-header .left{flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .site-header .logo{width:256px;height:128px;border:1px solid #e5e7eb;border-radius:12px;background:#f8fafc;object-fit:contain}
+    .site-header .title{margin:0;text-align:center;font-weight:800;font-size:28px;line-height:1.2}
+
+    /* لوحات التحكم */
+    .panels{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start;margin-bottom:8px}
+    @media (max-width:1100px){.panels{grid-template-columns:1fr}}
+    details.panel{background:#fff;border:1px solid #e5e7eb;border-radius:16px}
+    details.panel>summary{
+      cursor:pointer;font-weight:800;padding:10px 14px;
+      background:linear-gradient(90deg,var(--accent-2),#fff);
+      border:1px solid #e5e7eb;border-radius:12px;color:#0f172a
+    }
+    details.panel[open]>summary{box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    .panel-body{padding:12px 14px;border-top:1px dashed #e5e7eb;display:grid;gap:12px;background:var(--panel-bg);border-bottom-left-radius:12px;border-bottom-right-radius:12px}
+
+    .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    label{font-weight:700}
+    input[type="text"],input[type="date"]{padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#fff}
+    input[type="file"]{padding:6px 0}
+    textarea{width:100%;min-height:56px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;font-family:monospace;background:#fff}
+
+    /* الأدوات */
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:18px 0}
+    .group{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+    /* شبكة البطاقات (عرض الشاشة) */
+    .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    @media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:520px){.grid{grid-template-columns:1fr}}
+
+    /* البطاقة */
+    .card{background:#fff;border:0;border-radius:14px;box-shadow:0 8px 22px rgba(2,6,23,.06), 0 1px 3px rgba(15,23,42,.06);overflow:visible;display:flex;flex-direction:column}
+    .card-header{display:flex;justify-content:center;align-items:center;padding:12px 14px;background:#f8fbff;border-bottom:1px solid #e5e7eb;border-top-left-radius:14px;border-top-right-radius:14px}
+    .badge{background:#eef2ff;color:#1e3a8a;padding:6px 10px;border-radius:10px;font-weight:800}
+    .status{display:none}
+    .card-body{padding:12px 14px;display:flex;flex-direction:column}
+    details.drawer,.drawer-body{overflow:visible}
+    .drawer-body{flex-grow:1}
+
+    /* التاريخ */
+    .date-lines{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 10px}
+    .hijri-line{font-size:16px;color:#6b7280;font-weight:700;letter-spacing:.5px}
+    .greg-line{font-size:16px;color:#2563eb;font-weight:800;letter-spacing:.5px}
+
+    /* إدخال الأيام */
+    .drawer summary{cursor:pointer;font-weight:800;text-align:center;padding:10px 12px;background:#eaf2ff;border:1px solid #dbe7ff;border-radius:999px;color:#1e40af}
+    .drawer-body{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+    .day{display:flex;align-items:center;gap:8px;border:1px solid #e5e7eb;border-radius:10px;padding:6px 8px;background:#fff}
+    .day label{min-width:70px;color:#0f172a;font-weight:800}
+    .day input{flex:1;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px}
+    .chip-delete{background:#fff1f2;color:#9f1239;border:1px solid #ffd5da;border-radius:10px;padding:6px 8px;cursor:pointer;font-size:12px}
+    .print-value{display:none}
+
+    /* التذييل (عرض الشاشة) */
+    .site-footer{text-align:center;color:#6b7280;font-weight:700;margin:16px auto 24px}
+    .footer-names{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+    .footer-pill{background:#f8fafc;border:1px solid #d1d5db;border-radius:12px;padding:10px 16px;font-weight:800;min-width:280px}
+
+    /* جدول الموضوعات */
+    .topics-controls .row textarea{min-height:120px}
+    .topics-table{overflow:auto;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+    .topics-table table{width:100%;border-collapse:separate;border-spacing:0}
+    .topics-table thead th{position:sticky;top:0;background:#f8fbff;border-bottom:1px solid #e5e7eb;padding:10px;font-weight:800;text-align:center}
+    .topics-table tbody td{padding:10px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+    .topics-table tbody tr:nth-child(even){background:#fcfdff}
+    .topics-table .num{width:60px;text-align:center;font-weight:800;color:#334155}
+    .topics-table .name{font-weight:700}
+    .topics-table .actions{white-space:nowrap;text-align:center}
+    .topics-table input.topic-input{width:100%;padding:6px 8px;border:1px solid #d1d5db;border-radius:8px}
+
+    /* ========= الطباعة: شبكة ثابتة 5×4 بصفحة واحدة ========= */
+    @media print{
+      html{font-size:8.5px}
+      body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      /* سيتم استبدال @page ديناميكيًا عبر <style id="printPageSize"> */
+      .panels,.toolbar{display:none!important}
+
+      :root{ --hdr:22mm; --ftr:16mm; --gap:2.5mm; }
+
+      /* الترويسة ثابتة */
+      .site-header{
+        position:fixed;left:6mm;right:6mm;top:6mm;height:var(--hdr);
+        margin:0;padding:4mm;border-radius:8px;background:#fff;border:1px solid #e5e7eb
+      }
+      .site-header .logo{width:256px;height:128px}
+      .site-header .title{font-size:13px}
+
+      /* شبكة الأسابيع */
+      #weeks{
+        position:fixed;left:6mm;right:6mm;
+        top:calc(6mm + var(--hdr) + 2mm);
+        bottom:calc(6mm + var(--ftr) + 0mm);
+        display:grid;gap:var(--gap);
+        grid-template-columns:repeat(5,1fr);
+        grid-template-rows:repeat(4,1fr);
+        align-items:stretch;align-content:stretch;
+      }
+
+      /* البطاقة تملأ خانتها بالكامل */
+      .card{box-shadow:none;border:0!important;border-radius:8px;height:100%!important;background:#fff;overflow:hidden!important;display:flex;flex-direction:column}
+      .card-header{padding:1mm;background:#f8fbff;border:0}
+      .badge{padding:.8mm 1.6mm;font-size:9px}
+      .card-body{padding:1mm;display:flex;flex-direction:column}
+      .hijri-line,.greg-line{font-size:8px}
+      .drawer summary{display:none!important}
+      .drawer-body{gap:1mm;flex-grow:1}
+
+      .day{
+        padding:0;border:0;background:transparent;
+        display:grid;grid-template-columns:30px 1fr;gap:1mm;align-items:center
+      }
+      .day label{min-width:unset;font-size:6.6px}
+      .day input,.chip-delete{display:none!important}
+      .print-value{
+        display:block;font-size:6.6px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px dashed #9ca3af;min-height:7px
+      }
+
+      /* التذييل ثابت */
+      .site-footer{
+        position:fixed;left:6mm;right:6mm;bottom:6mm;height:var(--ftr);
+        margin:0;padding-top:2mm;background:#fff
+      }
+      .footer-names{margin-bottom:2mm}
+    }
+  </style>
+
+  <!-- يُستبدل داخله حجم الصفحة عند الطباعة (A3 مثلًا) -->
+  <style id="printPageSize"></style>
+</head>
+<body>
+  <div class="wrap">
+
+    <!-- لوحات التحكم -->
+    <div class="panels">
+
+      <!-- الترويسة والتذييل -->
+      <details class="panel" open>
+        <summary>لوحة التحكّم — الترويسة والتذييل</summary>
+        <div class="panel-body">
+          <div class="row">
+            <label for="logoInput">الشعار:</label>
+            <input id="logoInput" type="file" accept="image/*">
+            <button id="btnToBase64" class="btn" type="button">تحويل إلى Base64</button>
+            <button id="applyHeader" class="btn" type="button">تطبيق الترويسة</button>
+          </div>
+          <div class="row" style="flex:1 1 100%">
+            <label for="base64Box">كود Base64 للشعار:</label>
+            <textarea id="base64Box" placeholder="سيظهر هنا بعد اختيار الشعار" style="flex:1"></textarea>
+          </div>
+          <div class="row">
+            <label for="titleInput">عنوان عريض:</label>
+            <input id="titleInput" type="text" style="min-width:360px" placeholder="مثال: توزيع منهج الرياضيات — الفصل الأول">
+          </div>
+          <div class="row">
+            <label for="eduInput">إدارة التعليم:</label>
+            <input id="eduInput" type="text" placeholder="إدارة التعليم">
+            <label for="schoolInput" style="margin-inline-start:8px">اسم المدرسة:</label>
+            <input id="schoolInput" type="text" placeholder="مدرسة ...">
+          </div>
+          <div class="row">
+            <label for="mgrInput">اسم المدير/ة (تذييل):</label>
+            <input id="mgrInput" type="text" placeholder="اسم المدير/ة">
+            <label for="tchInput" style="margin-inline-start:8px">اسم المعلم/ة (تذييل):</label>
+            <input id="tchInput" type="text" placeholder="اسم المعلم/ة">
+            <button id="applyFooter" class="btn" type="button">تطبيق التذييل</button>
+          </div>
+          <div class="row" style="justify-content:flex-end">
+            <button id="saveAll" class="btn primary" type="button">💾 حفظ الإعدادات</button>
+            <button id="clearAll" class="btn ghost"   type="button">♻️ مسح الإعدادات</button>
+          </div>
+        </div>
+      </details>
+
+      <!-- لوحة الموضوعات -->
+      <details class="panel topics-controls" open id="topicsPanel">
+        <summary>لوحة الموضوعات</summary>
+        <div class="panel-body">
+          <div class="row" style="flex:1 1 100%">
+            <label for="topicsTextarea">أضف الموضوعات (كل سطر = موضوع):</label>
+            <textarea id="topicsTextarea" placeholder="مثال:
+جمع الأعداد الصحيحة
+طرح الأعداد الصحيحة
+الكسور الاعتيادية"></textarea>
+          </div>
+          <div class="row">
+            <button id="btnAddTopics" class="btn" type="button">➕ إضافة من المربع</button>
+            <label for="topicsCSV" style="margin-inline-start:12px">استيراد CSV:</label>
+            <input id="topicsCSV" type="file" accept=".csv,text/csv">
+            <button id="btnImportCSV" class="btn" type="button">⬆️ استيراد</button>
+
+            <button id="btnSaveTopics" class="btn primary" type="button" style="margin-inline-start:auto">💾 حفظ الموضوعات</button>
+            <button id="btnClearTopics" class="btn ghost"   type="button">♻️ مسح الكل</button>
+            <button id="btnCloseTopics" class="btn"         type="button">إغلاق اللوحة</button>
+            <button id="btnRefreshList" class="btn"         type="button">🔄 تحديث الاقتراحات</button>
+          </div>
+
+          <div class="topics-table" id="topicsTableWrap">
+            <table>
+              <thead>
+                <tr><th>م</th><th>الموضوع</th><th>إجراءات</th></tr>
+              </thead>
+              <tbody id="topicsTbody">
+                <tr><td colspan="3" style="text-align:center;color:#6b7280;padding:18px">لا توجد موضوعات بعد.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <!-- لوحة النسخ الاحتياطي -->
+      <details class="panel" id="backupPanel" open>
+        <summary>لوحة النسخ الاحتياطي — تصدير/استيراد JSON</summary>
+        <div class="panel-body">
+          <div class="row">
+            <button id="btnExportJSON" class="btn" type="button">⬇️ تصدير JSON</button>
+            <input id="importFile" type="file" accept="application/json,.json">
+            <button id="btnImportJSON" class="btn" type="button">⬆️ استيراد JSON (استبدال)</button>
+          </div>
+          <div class="row" style="flex:1 1 100%">
+            <label for="importText">أو الصق JSON هنا:</label>
+            <textarea id="importText" placeholder='ألصق محتوى النسخة الاحتياطية هنا ثم اضغط "استيراد JSON"'></textarea>
+          </div>
+          <div class="row muted" style="font-size:12px">
+            يشمل التصدير: الترويسة (مع شعار Base64) + التذييل + الموضوعات + بطاقات الأسابيع ومحتوى الأيام.
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- الأدوات -->
+    <div class="toolbar">
+      <div class="group">
+        <button id="printBtn" type="button" class="btn primary" aria-label="طباعة">📄 حفظ PDF صفحة واحدة</button>
+        <button id="printA3" type="button" class="btn">📄 PDF — A3 صفحة واحدة</button>
+      </div>
+      <div class="group">
+        <button id="undoBtn" type="button" class="btn" aria-label="تراجع">↩️ تراجع</button>
+      </div>
+      <div class="group">
+        <label for="startDate">من:</label><input id="startDate" type="date">
+        <label for="endDate">إلى:</label><input id="endDate" type="date">
+        <button id="genBtn" type="button" class="btn">⚡ توليد الأسابيع</button>
+        <span style="font-size:12px;color:#6b7280">لصفحة واحدة: اجعل عدد الأسابيع 20 (5×4).</span>
+      </div>
+    </div>
+
+    <!-- الترويسة/الشبكة/التذييل (تعرض وتُطبع) -->
+    <header class="site-header" id="printHeader">
+      <div class="col right"><img id="logoImg" class="logo" alt="شعار" src=""></div>
+      <div class="col center"><h1 class="title" id="headerTitle">عنوان التوزيع</h1></div>
+      <div class="col left">
+        <div id="eduLine" style="font-weight:800">إدارة التعليم</div>
+        <div id="schoolLine" class="muted">اسم المدرسة</div>
+      </div>
+    </header>
+
+    <section id="weeks" class="grid"></section>
+
+    <!-- datalist مشترك للاقتراحات -->
+    <datalist id="topicsList"></datalist>
+
+<!-- التذييل -->
+<footer class="site-footer" id="printFooter" role="contentinfo">
+  <div class="footer-names">
+    <div class="footer-pill" id="footerTeacher">اسم المعلم/ة: —</div>
+    <div class="footer-pill" id="footerManager">اسم المدير/ة: —</div>
+  </div>
+
+  <div class="footer-meta">
+    <span>تصميم وبرمجة: أ/فاطمة هزازي 🦋</span>
+    <span class="sep">—</span>
+    <a href="https://t.me/fatmahhzaze" dir="ltr" target="_blank" rel="noopener">t.me/fatmahhzaze</a>
+  </div>
+
+  <div class="copyright">جميع الحقوق محفوظة لملتقى معلمي ومعلمات الرياضيات</div>
+</footer>
+
+  <!-- قالب البطاقة -->
+    <template id="week-tpl">
+      <article class="card" data-week>
+        <div class="card-header">
+          <span class="badge" data-week-title></span>
+          <span class="status" data-status>جاهز</span>
+        </div>
+        <div class="card-body">
+          <div class="date-lines">
+            <div class="hijri-line" data-hijri-line></div>
+            <div class="greg-line" data-greg-line></div>
+          </div>
+          <details class="drawer">
+            <summary>انقر للتفاصيل</summary>
+            <div class="drawer-body">
+              <div class="day"><label>الأحد</label><input placeholder="الموضوع" list="topicsList"><button type="button" class="chip-delete btn small" data-clear-day>مسح</button><div class="print-value"></div></div>
+              <div class="day"><label>الاثنين</label><input placeholder="الموضوع" list="topicsList"><button type="button" class="chip-delete btn small" data-clear-day>مسح</button><div class="print-value"></div></div>
+              <div class="day"><label>الثلاثاء</label><input placeholder="الموضوع" list="topicsList"><button type="button" class="chip-delete btn small" data-clear-day>مسح</button><div class="print-value"></div></div>
+              <div class="day"><label>الأربعاء</label><input placeholder="الموضوع" list="topicsList"><button type="button" class="chip-delete btn small" data-clear-day>مسح</button><div class="print-value"></div></div>
+              <div class="day"><label>الخميس</label><input placeholder="الموضوع" list="topicsList"><button type="button" class="chip-delete btn small" data-clear-day>مسح</button><div class="print-value"></div></div>
+            </div>
+          </details>
+        </div>
+      </article>
+    </template>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* عناصر عامة */
+      const weeksEl   = document.getElementById('weeks');
+      const printBtn  = document.getElementById('printBtn');
+      const printA3   = document.getElementById('printA3');
+      const undoBtn   = document.getElementById('undoBtn');
+      const startInp  = document.getElementById('startDate');
+      const endInp    = document.getElementById('endDate');
+      const genBtn    = document.getElementById('genBtn');
+
+      /* ترويسة/تذييل */
+      const logoImg = document.getElementById('logoImg');
+      const headerTitle = document.getElementById('headerTitle');
+      const eduLine = document.getElementById('eduLine');
+      const schoolLine = document.getElementById('schoolLine');
+      const footerTeacher = document.getElementById('footerTeacher');
+      const footerManager = document.getElementById('footerManager');
+
+      const logoInput = document.getElementById('logoInput');
+      const btnToBase64 = document.getElementById('btnToBase64');
+      const base64Box = document.getElementById('base64Box');
+      const titleInput = document.getElementById('titleInput');
+      const eduInput = document.getElementById('eduInput');
+      const schoolInput = document.getElementById('schoolInput');
+      const mgrInput = document.getElementById('mgrInput');
+      const tchInput = document.getElementById('tchInput');
+      const applyHeader = document.getElementById('applyHeader');
+      const applyFooter = document.getElementById('applyFooter');
+      const saveAll = document.getElementById('saveAll');
+      const clearAll = document.getElementById('clearAll');
+
+      /* لوحة الموضوعات */
+      const topicsPanel = document.getElementById('topicsPanel');
+      const topicsTextarea = document.getElementById('topicsTextarea');
+      const btnAddTopics = document.getElementById('btnAddTopics');
+      const topicsCSV = document.getElementById('topicsCSV');
+      const btnImportCSV = document.getElementById('btnImportCSV');
+      const btnSaveTopics = document.getElementById('btnSaveTopics');
+      const btnClearTopics = document.getElementById('btnClearTopics');
+      const btnCloseTopics = document.getElementById('btnCloseTopics');
+      const btnRefreshList = document.getElementById('btnRefreshList');
+      const topicsTbody = document.getElementById('topicsTbody');
+
+      /* النسخ الاحتياطي */
+      const btnExportJSON = document.getElementById('btnExportJSON');
+      const btnImportJSON = document.getElementById('btnImportJSON');
+      const importFile    = document.getElementById('importFile');
+      const importText    = document.getElementById('importText');
+
+      /* datalist */
+      const topicsList = document.getElementById('topicsList');
+
+      /* التخزين */
+      const LS_HDR = 'planner.settings.v1';
+      const LS_TOP = 'planner.topics.v1';
+
+      /* موضوعات افتراضية */
+      const DEFAULT_TOPICS = ['اليوم الوطني','إجازة مطولة','إجازة عيد الفطر','إجازة عيد الأضحى','اختبار فيما سبق'];
+
+      /* أدوات */
+      const norm = s => (s||'').replace(/\s+/g,' ').trim();
+      const uniqMerge = (a,b)=>{const seen=new Set(a.map(x=>norm(x)));const out=[...a];b.forEach(x=>{const n=norm(x);if(n&&!seen.has(n)){seen.add(n);out.push(n)}});return out};
+      const escapeHtml = s => (s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      /* بيانات الأسابيع */
+      let weeksData = [];
+      let historyStack=[];
+
+      /* التاريخ */
+      const pad2 = n => String(n).padStart(2,'0');
+      const fmtGreg = d => `${d.getFullYear()} / ${pad2(d.getMonth()+1)} / ${pad2(d.getDate())}`;
+      const fmtHijriDM = (d) => {
+        try{
+          const f = new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {day:'2-digit', month:'2-digit'});
+          const parts = f.formatToParts(d);
+          const dd = (parts.find(p=>p.type==='day')?.value || '00').replace(/\u200f/g,'');
+          const mm = (parts.find(p=>p.type==='month')?.value || '00').replace(/\u200f/g,'');
+          return `${dd} / ${mm}`;
+        }catch(_){ return '00 / 00'; }
+      };
+
+      /* أسابيع (أحد→خميس) */
+      function startOfSundayWeek(date){ const d=new Date(date); const shift=(d.getDay()+7-0)%7; d.setDate(d.getDate()-shift); d.setHours(0,0,0,0); return d; }
+      function endOfThursday(fromSunday){ const d=new Date(fromSunday); d.setDate(d.getDate()+4); d.setHours(23,59,59,999); return d; }
+      function generateWeeksBetween(start, end){
+        const s=new Date(start); s.setHours(0,0,0,0);
+        const e=new Date(end);   e.setHours(23,59,59,999);
+        if(isNaN(s)||isNaN(e)||s>e) return [];
+        const arr=[]; let ws=startOfSundayWeek(s); let i=0;
+        while(ws<=e && i++<60){
+          const we=endOfThursday(ws);
+          const from = ws<s ? s : ws; const to = we>e ? e : we;
+          arr.push({from:from.toISOString(), to:to.toISOString()});
+          ws=new Date(ws); ws.setDate(ws.getDate()+7);
+        }
+        return arr;
+      }
+
+      /* رسم الأسابيع */
+      const saveSnapshot=()=>{historyStack.push(weeksEl.innerHTML); if(historyStack.length>5) historyStack.shift();};
+      function renderWeeks(){
+        weeksEl.innerHTML='';
+        for(let i=0;i<weeksData.length;i++){
+          const tpl=document.getElementById('week-tpl').content.cloneNode(true);
+          const node=tpl.firstElementChild;
+          node.querySelector('[data-week-title]').textContent=`الأسبوع ${i+1}`;
+          const df=new Date(weeksData[i].from), dt=new Date(weeksData[i].to);
+          node.querySelector('[data-hijri-line]').textContent = `${fmtHijriDM(df)} - ${fmtHijriDM(dt)}`;
+          node.querySelector('[data-greg-line]').textContent  = `${fmtGreg(df)} — ${fmtGreg(dt)}`;
+          weeksEl.appendChild(node);
+        }
+        saveSnapshot(); preparePrintValues();
+      }
+
+      function preparePrintValues(){
+        document.querySelectorAll('.day').forEach(row=>{
+          const inp=row.querySelector('input'); if(!inp) return;
+          const pv=row.querySelector('.print-value');
+          if(pv) pv.textContent = (inp.value&&inp.value.trim()) ? inp.value : '';
+        });
+      }
+
+      /* تنظيف خانة يوم */
+      weeksEl.addEventListener('click', (e)=>{
+        const btn=e.target.closest('button'); if(!btn) return;
+        if(btn.matches('[data-clear-day]')){
+          e.preventDefault();
+          const row=btn.closest('.day');
+          const input=row.querySelector('input'); if(input) input.value='';
+          preparePrintValues();
+        }
+      });
+
+      /* توليد الأسابيع */
+      genBtn.addEventListener('click', ev=>{
+        ev.preventDefault();
+        const sVal=startInp.value, eVal=endInp.value;
+        if(!sVal||!eVal){alert('الرجاء إدخال تاريخي البداية والنهاية.');return;}
+        const s=new Date(sVal), e=new Date(eVal);
+        if(isNaN(s)||isNaN(e)||s>e){alert('تواريخ غير صحيحة.');return;}
+        weeksData=generateWeeksBetween(s,e);
+        if(!weeksData.length){alert('لم يتم توليد أي أسابيع لنطاق التواريخ المحدد.');return;}
+        renderWeeks();
+      });
+
+      /* ترويسة/تذييل */
+      btnToBase64.addEventListener('click', ()=>{
+        const f=logoInput.files&&logoInput.files[0];
+        if(!f){alert('اختر ملف الشعار أولاً');return;}
+        const r=new FileReader(); r.onload=()=>{ base64Box.value=r.result; }; r.readAsDataURL(f);
+      });
+      function applyHeaderUI(){
+        if(base64Box.value.trim()) logoImg.src=base64Box.value.trim();
+        if(titleInput.value.trim()) headerTitle.textContent=titleInput.value.trim();
+        if(eduInput.value.trim())   eduLine.textContent=eduInput.value.trim();
+        if(schoolInput.value.trim())schoolLine.textContent=schoolInput.value.trim();
+      }
+      function applyFooterUI(){
+        footerTeacher.textContent='اسم المعلم/ة: '+(tchInput.value.trim()||'—');
+        footerManager.textContent='اسم المدير/ة: '+(mgrInput.value.trim()||'—');
+      }
+      applyHeader.addEventListener('click', applyHeaderUI);
+      applyFooter.addEventListener('click', applyFooterUI);
+
+      function saveSettings(){
+        const data={logo:base64Box.value||'',title:titleInput.value||'',edu:eduInput.value||'',
+                    school:schoolInput.value||'',mgr:mgrInput.value||'',tch:tchInput.value||''};
+        localStorage.setItem(LS_HDR, JSON.stringify(data));
+        alert('تم حفظ الإعدادات.');
+      }
+      function loadSettings(){
+        try{
+          const raw=localStorage.getItem(LS_HDR); if(!raw) return;
+          const d=JSON.parse(raw);
+          base64Box.value=d.logo||''; titleInput.value=d.title||''; eduInput.value=d.edu||'';
+          schoolInput.value=d.school||''; mgrInput.value=d.mgr||''; tchInput.value=d.tch||'';
+          applyHeaderUI(); applyFooterUI();
+        }catch(_){}
+      }
+      function clearSettings(){ localStorage.removeItem(LS_HDR); alert('تم مسح الإعدادات.'); }
+      saveAll.addEventListener('click', saveSettings);
+      clearAll.addEventListener('click', clearSettings);
+      loadSettings();
+
+      /* ===== لوحة الموضوعات ===== */
+      let topics=[];
+      function renderTopics(){
+        const tbody=topicsTbody;
+        tbody.innerHTML='';
+
+        // الافتراضيات ثابتة
+        DEFAULT_TOPICS.forEach((name)=>{
+          const tr=document.createElement('tr');
+          tr.innerHTML=`<td class="num">—</td><td class="name"><span class="topic-text">${escapeHtml(name)}</span></td><td class="actions"><span class="muted">ثابت</span></td>`;
+          tbody.appendChild(tr);
+        });
+
+        if(!topics.length){
+          const tr=document.createElement('tr');
+          tr.innerHTML=`<td class="num">—</td><td class="name"><span class="muted">لا توجد موضوعات مضافة بعد.</span></td><td class="actions"></td>`;
+          tbody.appendChild(tr);
+        }else{
+          topics.forEach((name,idx)=>{
+            const tr=document.createElement('tr');
+            tr.dataset.index=idx;
+            tr.innerHTML=`
+              <td class="num">${idx+1}</td>
+              <td class="name"><span class="topic-text">${escapeHtml(name)}</span></td>
+              <td class="actions">
+                <button class="btn small" data-edit>تعديل</button>
+                <button class="btn small" data-delete>حذف</button>
+                <button class="btn small" data-save disabled>حفظ</button>
+              </td>`;
+            tbody.appendChild(tr);
+          });
+        }
+        syncTopicsDatalist();
+      }
+
+      function syncTopicsDatalist(){
+        const merged = uniqMerge(DEFAULT_TOPICS, topics);
+        topicsList.innerHTML = merged.map(t=>`<option value="${escapeHtml(t)}">`).join('');
+      }
+
+      function addFromTextarea(){
+        const lines=(topicsTextarea.value||'').split(/\r?\n/).map(norm).filter(Boolean);
+        if(!lines.length){alert('اكتب موضوعًا واحدًا على الأقل.');return;}
+        const cleaned = lines.filter(x=>!DEFAULT_TOPICS.map(norm).includes(norm(x)));
+        topics = uniqMerge(topics, cleaned);
+        renderTopics();
+      }
+
+      function importCSV(file){
+        if(!file){alert('اختر ملف CSV.');return;}
+        const reader=new FileReader();
+        reader.onload=()=>{
+          const text=reader.result.replace(/^\uFEFF/,'');
+          const rows=text.split(/\r?\n/).map(r=>r.trim()).filter(Boolean);
+          const imported=[];
+          rows.forEach(r=>{
+            const first=r.split(',')[0]?.replace(/^"(.*)"$/,'$1').trim();
+            if(first) imported.push(first);
+          });
+          if(!imported.length){alert('الملف لا يحتوي موضوعات.');return;}
+          const cleaned = imported.map(norm).filter(Boolean)
+            .filter(x=>!DEFAULT_TOPICS.map(norm).includes(x));
+          topics = uniqMerge(topics, cleaned);
+          renderTopics();
+        };
+        reader.readAsText(file,'utf-8');
+      }
+
+      topicsTbody.addEventListener('click',e=>{
+        const btn=e.target.closest('button'); if(!btn) return;
+        const tr=e.target.closest('tr'); if(!tr) return;
+        const idx=Number(tr.dataset.index);
+        if(btn.matches('[data-delete]')){ topics.splice(idx,1); renderTopics(); return; }
+        if(btn.matches('[data-edit]')){
+          const cell=tr.querySelector('.name'); const txt=cell.textContent.trim();
+          cell.innerHTML=`<input class="topic-input" type="text" value="${escapeHtml(txt)}">`;
+          tr.querySelector('[data-save]').disabled=false;
+          tr.querySelector('[data-edit]').disabled=true;
+          tr.querySelector('[data-delete]').disabled=true;
+          cell.querySelector('input').focus(); return;
+        }
+        if(btn.matches('[data-save]')){
+          const input=tr.querySelector('.topic-input'); if(!input) return;
+          const val=norm(input.value); if(!val){alert('الموضوع فارغ.'); input.focus(); return;}
+          topics[idx]=val; renderTopics(); return;
+        }
+      });
+
+      btnAddTopics.addEventListener('click', addFromTextarea);
+      btnImportCSV.addEventListener('click', ()=>importCSV(topicsCSV.files&&topicsCSV.files[0]));
+      btnSaveTopics.addEventListener('click', ()=>{localStorage.setItem(LS_TOP, JSON.stringify(topics)); alert('تم حفظ الموضوعات.');});
+      btnClearTopics.addEventListener('click', ()=>{ if(confirm('مسح جميع الموضوعات؟')){ topics=[]; renderTopics(); localStorage.removeItem(LS_TOP);} });
+      btnCloseTopics.addEventListener('click', ()=> topicsPanel.open=false);
+      btnRefreshList.addEventListener('click', ()=> syncTopicsDatalist());
+
+      try{ const raw=localStorage.getItem(LS_TOP); if(raw) topics=JSON.parse(raw)||[]; }catch(_){}
+      renderTopics();
+
+      /* === النسخ الاحتياطي: تصدير/استيراد JSON === */
+      function snapshotWeeks(){
+        const out=[]; const cards = weeksEl.querySelectorAll('[data-week]');
+        cards.forEach((card,idx)=>{
+          const meta = weeksData[idx] || null;
+          const days = [...card.querySelectorAll('.day input')].map(inp=>inp.value||'');
+          out.push({ from: meta?.from || null, to: meta?.to || null, days });
+        });
+        return out;
+      }
+      function restoreWeeks(weeksArr){
+        weeksData = (weeksArr||[]).map(w=>({ from:w.from, to:w.to }));
+        renderWeeks();
+        const cards = weeksEl.querySelectorAll('[data-week]');
+        (weeksArr||[]).forEach((w,idx)=>{
+          const card = cards[idx]; if(!card) return;
+          const inputs = card.querySelectorAll('.day input');
+          (w.days||[]).forEach((txt,i)=>{ if(inputs[i]) inputs[i].value = txt || ''; });
+        });
+        preparePrintValues();
+      }
+      function buildBackupJSON(){
+        const header = { logo: base64Box.value||'', title: titleInput.value||'', edu: eduInput.value||'', school: schoolInput.value||'', mgr: mgrInput.value||'', tch: tchInput.value||'' };
+        const data = { version: 1, exportedAt: new Date().toISOString(), header, topics, weeks: snapshotWeeks() };
+        return JSON.stringify(data, null, 2);
+      }
+      function applyHeaderFromJSON(hdr){
+        base64Box.value = hdr.logo || '';
+        titleInput.value = hdr.title || '';
+        eduInput.value   = hdr.edu || '';
+        schoolInput.value= hdr.school || '';
+        mgrInput.value   = hdr.mgr || '';
+        tchInput.value   = hdr.tch || '';
+        applyHeaderUI(); applyFooterUI();
+      }
+      btnExportJSON.addEventListener('click', ()=>{
+        const json = buildBackupJSON();
+        const blob = new Blob([json], {type:'application/json'});
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0,19).replace(/[:-]/g,'').replace('T','-');
+        a.href = URL.createObjectURL(blob);
+        a.download = `planner-backup-${stamp}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      btnImportJSON.addEventListener('click', ()=>{
+        const tryText = (importText.value||'').trim();
+        if(tryText){ doImport(tryText); return; }
+        const f = importFile.files && importFile.files[0];
+        if(!f){ alert('اختر ملف JSON أو الصق المحتوى في المربع.'); return; }
+        const r = new FileReader(); r.onload = ()=> doImport(r.result); r.readAsText(f, 'utf-8');
+      });
+      function doImport(raw){
+        try{
+          const data = JSON.parse(raw);
+          applyHeaderFromJSON(data.header||{});
+          topics = Array.isArray(data.topics) ? data.topics.map(norm) : [];
+          renderTopics();
+          restoreWeeks(Array.isArray(data.weeks)? data.weeks : []);
+          alert('تم الاستيراد بنجاح.');
+        }catch(e){ alert('ملف JSON غير صالح.'); }
+      }
+
+      /* تراجع */
+      undoBtn.addEventListener('click',ev=>{
+        ev.preventDefault();
+        if(historyStack.length){ weeksEl.innerHTML = historyStack.pop(); }
+      });
+
+      /* تجهيز قيم الطباعة + إعادة الحالة */
+      const prevStates=new Map();
+      window.addEventListener('beforeprint', ()=>{
+        document.querySelectorAll('details.drawer').forEach(d=>{ prevStates.set(d,d.open); d.open=true; });
+        preparePrintValues();
+      });
+      window.addEventListener('afterprint', ()=>{
+        prevStates.forEach((wasOpen,d)=>{ d.open=wasOpen; }); prevStates.clear();
+        document.body.classList.remove('a4fit');
+      });
+
+      /* ======== الطباعة صفحة واحدة (A3 افتراضيًا) ======== */
+      const pageSizeStyle = document.getElementById('printPageSize');
+      function doPrint(size='A3', tight=false){
+        pageSizeStyle.textContent = `@media print{ @page{ size:${size} landscape; margin:6mm } }`;
+        document.body.classList.toggle('a4fit', !!tight);
+        document.querySelectorAll('details.drawer').forEach(d=> d.open = true);
+        setTimeout(()=>{ try{ window.print(); }catch(_){} }, 30);
+      }
+      if(printBtn) printBtn.addEventListener('click', ()=> doPrint('A3', false));
+      if(printA3)  printA3 .addEventListener('click', ()=> doPrint('A3', false));
+    });
+
+    /* تحديث print-value لحظياً أثناء الكتابة */
+    document.addEventListener('input', (e)=>{
+      const inp = e.target.closest('.day input');
+      if(!inp) return;
+      const pv = inp.parentElement.querySelector('.print-value');
+      if(pv) pv.textContent = inp.value.trim();
+    });
+  </script>
+</body>
+</html>
